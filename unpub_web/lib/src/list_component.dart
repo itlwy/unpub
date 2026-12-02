@@ -18,6 +18,7 @@ class ListComponent implements OnInit, OnActivate {
   static final size = 10;
 
   String q;
+  String sort;
   int currentPage;
   ListApi data;
   ListComponent(this.appService);
@@ -38,15 +39,18 @@ class ListComponent implements OnInit, OnActivate {
   @override
   void onActivate(RouterState previous, RouterState current) async {
     q = current.queryParameters['q'];
+    sort = current.queryParameters['sort'];
     currentPage = int.tryParse(current.queryParameters['page'] ?? '0') ?? 0;
     appService.setLoading(true);
-    data = await appService.fetchPackages(size: size, page: currentPage, q: q);
+    data = await appService.fetchPackages(
+        size: size, page: currentPage, q: q, sort: sort);
     appService.setLoading(false);
   }
 
   getListUrl(int page) {
     Map<String, String> queryParameters = {};
     if (q != null) queryParameters['q'] = q;
+    if (sort != null) queryParameters['sort'] = sort;
     if (page > 0) queryParameters['page'] = page.toString();
 
     return RoutePaths.list.toUrl(queryParameters: queryParameters);

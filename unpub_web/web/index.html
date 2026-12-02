@@ -1059,6 +1059,9 @@
         flex-direction: column;
         max-width: 1100px;
       }
+      .home-lists-container + .home-lists-container {
+        margin-top: 32px;
+      }
       .home-lists-container .more {
         text-align: center;
         margin-top: 10px;
@@ -1755,11 +1758,28 @@
     <my-app>Loading...</my-app>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
     <script>
-      mermaid.initialize({startOnLoad:false,theme:"default"});
-      new MutationObserver(function(ms){
-        for(var m of ms) for(var n of m.addedNodes)
-          if(n.querySelector && n.querySelector(".language-mermaid")){mermaid.run();return}
-      }).observe(document.body,{childList:true,subtree:true});
+      mermaid.initialize({ startOnLoad: false, theme: "default" });
+
+      // README 渲染出的围栏是 <pre><code class="language-mermaid">，
+      // 而 mermaid 只认 .mermaid 容器，这里先转换再渲染。
+      function renderMermaidBlocks() {
+        var codes = document.querySelectorAll("pre > code.language-mermaid");
+        if (!codes.length) return;
+        for (var i = 0; i < codes.length; i++) {
+          var pre = codes[i].parentElement;
+          var container = document.createElement("div");
+          container.className = "mermaid";
+          container.textContent = codes[i].textContent;
+          pre.parentNode.replaceChild(container, pre);
+        }
+        mermaid.run();
+      }
+
+      new MutationObserver(renderMermaidBlocks).observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
+      renderMermaidBlocks();
     </script>
   </body>
 </html>

@@ -1,4 +1,28 @@
-<main *ngIf="data != null">
+<main *ngIf="data != null && recentData != null">
+  <div class="home-lists-container">
+    <div class="landing-page-title-block">
+      <h2 class="center landing-page-title">Recently updated</h2>
+    </div>
+
+    <ul class="package-list">
+      <li class="list-item" *ngFor="let package of recentData.packages">
+        <h3 class="title">
+          <a [routerLink]="getDetailUrl(package)">{{ package.name }}</a>
+        </h3>
+        <p class="description">{{ package.description }}</p>
+        <p class="metadata">
+          v <a [routerLink]="getDetailUrl(package)">{{ package.latest }}</a>
+          • Updated:
+          <span>{{ package.updatedAt | date: "mediumDate" }}</span>
+        </p>
+      </li>
+    </ul>
+
+    <div class="more">
+      <a [routerLink]="getRecentlyUpdatedUrl()">More recently updated...</a>
+    </div>
+  </div>
+
   <div class="home-lists-container">
     <div class="landing-page-title-block">
       <div class="tooltip-base hoverable">

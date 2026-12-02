@@ -1,5 +1,8 @@
 <main *ngIf="data != null">
-  <p class="package-count"><span>{{ data.count }}</span> results</p>
+  <p class="package-count">
+    <span>{{ data.count }}</span> results
+    <span *ngIf="sort == 'updatedAt'">· sorted by recently updated</span>
+  </p>
 
   <ul class="package-list">
     <li class="list-item -full" *ngFor="let package of data.packages">
