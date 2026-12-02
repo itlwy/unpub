@@ -202,37 +202,32 @@ dart run bin/unpub.dart
 
 ## 1.5 修改 Web 前端并重新编译
 
-**仅在需要修改 Web 管理界面时才需要此步骤。** 前端是 AngularDart 6，必须用 Dart 2.x 编译，用 Docker 最方便：
+**仅在需要修改 Web 管理界面时才需要此步骤。** 前端是 AngularDart 6，只能用 Dart 2.13.x 编译：
+
+- Dart 2.17 不可用：`analyzer 0.40.7` 无法解析该版本核心库 `int.dart` 里的 `>>>`，构建直接失败。
+- Dart 2.12 不可用：`webdev 2.7.4` 要求 SDK ≥ 2.13。
+- 实测组合：Dart 2.13.4 + `webdev 2.7.4`。
 
 ```bash
-# 方式一：用 Docker 编译（推荐，不污染本地环境）
-docker run --rm \
-  -v $(pwd):/src \
-  -w /src/unpub_web \
-  google/dart:2.17 \
-  bash -c "
-    dart pub get && \
-    dart pub global activate webdev 2.7.4 && \
-    dart pub global run webdev build
-  "
+# 1. 准备 Dart 2.13.4（macOS x64 包在 Apple Silicon 上走 Rosetta）
+curl -o sdk.zip https://storage.flutter-io.cn/dart-archive/channels/stable/release/2.13.4/sdk/dartsdk-macos-x64-release.zip
+unzip -q sdk.zip
+export PATH="$PWD/dart-sdk/bin:$PATH"
 
-# 方式二：用项目 Docker 镜像内的 Dart 2.17
-docker build -t unpub:dev .
-docker run --rm \
-  -v $(pwd):/src \
-  --entrypoint bash \
-  unpub:dev \
-  -c "
-    cd /src/unpub_web && \
-    dart pub get && \
-    dart pub global activate webdev 2.7.4 && \
-    dart pub global run webdev build
-  "
+# 2. 编译前端
+cd unpub_web
+dart pub get
+dart pub global activate webdev 2.7.4
+dart pub global run webdev build
 
-# 将编译产物转换为嵌入的 Dart 字符串常量
-cd unpub
-dart run tool/pre_publish.dart
+# 3. 将编译产物转换为嵌入的 Dart 字符串常量
+cd ..
+dart run unpub/tool/pre_publish.dart
 ```
+
+已知问题：`analyzer 0.40.7` 搭配 `meta 1.7` 时，`best_practices_verifier.dart` 的
+`kindObject.getField('index').toIntValue()` 会因常量解析失败抛 `NoSuchMethodError`。
+在该文件里补一行空判断（`if (index == null) continue;`）即可继续编译；这是本机临时补丁，不要提交。
 
 编译后 `unpub/lib/src/static/` 下的 `index.html.dart` 和 `main.dart.js.dart` 会被更新。提交这些文件即可，其他开发者无需重新编译前端。
 
